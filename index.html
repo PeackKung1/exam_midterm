@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตารางอ่านหนังสือเตรียมสอบ (วันที่ 2–16)</title>
+  <!-- Google Fonts: Prompt & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f3ec;
+      --card: #fffdf9;
+      --caramel: #9c6639;
+      --caramel-dark: #6f4522;
+      --caramel-soft: #efe3d2;
+      --row-alt: #f4ece1;
+      --exam-bg: #f6e2c3;
+      --exam-border: #d9a05b;
+      --text: #3d2817;
+      --muted: #7a5c43;
+      --line: #e4d5c3;
+      --rtos: #7a4b2a;
+      --rtos-bg: #f1e2d3;
+      --ml: #4f6d4a;
+      --ml-bg: #e3ece0;
+      --free: #5b6a8a;
+      --free-bg: #e4e9f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    header h1 {
+      font-family: 'Prompt', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      color: var(--caramel-dark);
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .summary-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 2px 8px rgba(111, 69, 34, 0.06);
+    }
+
+    .summary-card .label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .summary-card .value {
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.35rem;
+      color: var(--caramel-dark);
+      font-weight: 700;
+    }
+
+    .summary-card .sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Progress Bar */
+    .progress-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      min-width: 180px;
+      height: 10px;
+      background: var(--caramel-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--caramel), #c48752);
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--caramel-dark);
+      white-space: nowrap;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filters, .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: 'Noto Sans Thai', sans-serif;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--caramel);
+      background: var(--caramel-soft);
+    }
+
+    button.active {
+      background: var(--caramel);
+      color: #fff;
+      border-color: var(--caramel);
+    }
+
+    /* Table */
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow-x: auto;
+      box-shadow: 0 4px 16px rgba(111, 69, 34, 0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    thead th {
+      background: var(--caramel);
+      color: #fff;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 13px 12px;
+      text-align: left;
+      border-bottom: 2px solid var(--caramel-dark);
+    }
+
+    thead th.center,
+    tbody td.center {
+      text-align: center;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--line);
+      transition: background 0.15s ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--row-alt);
+    }
+
+    tbody tr.exam-row {
+      background: var(--exam-bg);
+      border-left: 4px solid var(--exam-border);
+    }
+
+    tbody tr.done td:not(.check-cell) {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+
+    tbody td {
+      padding: 12px;
+      vertical-align: top;
+      font-size: 0.92rem;
+    }
+
+    .day-cell {
+      font-weight: 700;
+      color: var(--caramel-dark);
+      white-space: nowrap;
+    }
+
+    .time-cell {
+      white-space: nowrap;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    /* Subject Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 2px 4px 2px 0;
+      white-space: nowrap;
+    }
+
+    .badge-rtos {
+      background: var(--rtos-bg);
+      color: var(--rtos);
+    }
+
+    .badge-ml {
+      background: var(--ml-bg);
+      color: var(--ml);
+    }
+
+    .badge-free {
+      background: var(--free-bg);
+      color: var(--free);
+    }
+
+    .badge-exam {
+      background: #c96a28;
+      color: #fff;
+    }
+
+    .check-cell input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--caramel);
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 16px 10px 36px;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .toolbar,
+      .progress-box,
+      .check-col {
+        display: none !important;
+      }
+      .table-wrap {
+        box-shadow: none;
+        border-radius: 0;
+      }
+      tbody tr.done td:not(.check-cell) {
+        opacity: 1;
+        text-decoration: none;
+      }
+      tbody tr.exam-row {
+        background: #f6e2c3 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>ตารางอ่านหนังสือเตรียมสอบ (วันที่ 2–16)</h1>
+      <p>ไม่เกินวันละ 3 ชั่วโมง | ลำดับวันสอบ: Real-time OS (9) → วิชาเสรี (15) → ML (16)</p>
+    </header>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid">
+      <div class="summary-card">
+        <span class="label">Real-time OS</span>
+        <span class="value">16.5 ชม.</span>
+        <span class="sub">สอบวันที่ 9</span>
+      </div>
+      <div class="summary-card">
+        <span class="label">วิชาเสรี</span>
+        <span class="value">7.0 ชม.</span>
+        <span class="sub">สอบวันที่ 15</span>
+      </div>
+      <div class="summary-card">
+        <span class="label">ML</span>
+        <span class="value">15.0 ชม.</span>
+        <span class="sub">สอบวันที่ 16</span>
+      </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <section class="progress-box">
+      <span class="progress-text" id="progressText">ความคืบหน้า: 0 / 15 วัน</span>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Toolbar -->
+    <section class="toolbar">
+      <div class="filters" id="filters">
+        <button class="active" data-filter="all">ทั้งหมด</button>
+        <button data-filter="rtos">Real-time OS</button>
+        <button data-filter="free">วิชาเสรี</button>
+        <button data-filter="ml">ML</button>
+        <button data-filter="exam">วันสอบ</button>
+      </div>
+      <div class="actions">
+        <button type="button" onclick="resetProgress()">รีเซ็ตการติ๊ก</button>
+        <button type="button" onclick="window.print()">พิมพ์ / บันทึก PDF</button>
+      </div>
+    </section>
+
+    <!-- Study Schedule Table -->
+    <main class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="center check-col" style="width: 56px;">เสร็จ</th>
+            <th style="width: 96px;">วันที่</th>
+            <th style="width: 195px;">วิชาที่อ่าน</th>
+            <th class="center" style="width: 130px;">เวลา (ชม.)</th>
+            <th>กิจกรรม / สิ่งที่ควรทำ</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+    </main>
+
+    <!-- Footer Note -->
+    <footer>
+      หมายเหตุ: กดติ๊กช่อง “เสร็จ” เพื่อบันทึกความคืบหน้า ระบบจะจำค่าไว้ในเบราว์เซอร์อัตโนมัติ
+    </footer>
+  </div>
+
+  <script>
+    const schedule = [
+      {
+        day: 2,
+        tags: ["rtos"],
+        subjects: [["rtos", "Real-time OS"]],
+        time: "3.0 ชม.",
+        activity: "อ่านเนื้อหาหลักและสรุปคอนเซ็ปต์ (Task, Scheduling, Queue)",
+        exam: false
+      },
+      {
+        day: 3,
+        tags: ["rtos"],
+        subjects: [["rtos", "Real-time OS"]],
+        time: "3.0 ชม.",
+        activity: "อ่านเนื้อหาต่อจนครบ + ทบทวนความเข้าใจภาพรวม",
+        exam: false
+      },
+      {
+        day: 4,
+        tags: ["rtos", "ml"],
+        subjects: [["rtos", "Real-time OS"], ["ml", "ML"]],
+        time: "2.0 / 1.0 ชม.",
+        activity: "<strong>RTOS:</strong> ฝึกทำโจทย์/ไล่ดูตัวอย่างโค้ดหรือกรณีศึกษา<br><strong>ML:</strong> เริ่มปูพื้นฐาน อ่านภาพรวมเนื้อหาบทแรกๆ",
+        exam: false
+      },
+      {
+        day: 5,
+        tags: ["rtos", "ml"],
+        subjects: [["rtos", "Real-time OS"], ["ml", "ML"]],
+        time: "2.0 / 1.0 ชม.",
+        activity: "<strong>RTOS:</strong> ทำโจทย์เก่าและเจาะจุดที่ยังสับสน<br><strong>ML:</strong> อ่านเนื้อหาทฤษฎีหลักและสูตรสำคัญ",
+        exam: false
+      },
+      {
+        day: 6,
+        tags: ["rtos", "ml"],
+        subjects: [["rtos", "Real-time OS"], ["ml", "ML"]],
+        time: "2.0 / 1.0 ชม.",
+        activity: "<strong>RTOS:</strong> สรุป Cheat Sheet + ฝึกทำโจทย์จับเวลา<br><strong>ML:</strong> อ่านเนื้อหาต่อ (เช่น Model, Evaluation, Loss)",
+        exam: false
+      },
+      {
+        day: 7,
+        tags: ["rtos", "ml"],
+        subjects: [["rtos", "Real-time OS"], ["ml", "ML"]],
+        time: "2.0 / 1.0 ชม.",
+        activity: "<strong>RTOS:</strong> ทบทวนสรุปทั้งหมด เก็บจุดเล็กจุดน้อยที่พลาดบ่อย<br><strong>ML:</strong> อ่านเนื้อหาส่วนที่เหลือหรือเริ่มทำโน้ตสรุป",
+        exam: false
+      },
+      {
+        day: 8,
+        tags: ["rtos"],
+        subjects: [["rtos", "Real-time OS"]],
+        time: "2.5 ชม.",
+        activity: "<strong>โค้งสุดท้าย RTOS:</strong> ทวนสรุปและโจทย์ข้อที่เคยผิด (พักผ่อนให้เร็ว)",
+        exam: false
+      },
+      {
+        day: 9,
+        tags: ["rtos", "ml", "exam"],
+        subjects: [["exam", "สอบ Real-time OS"], ["ml", "ML"]],
+        time: "หลังสอบ 1.5 ชม.",
+        activity: "<strong>ML (เบาๆ):</strong> ทบทวนเนื้อหาที่อ่านค้างไว้หรือเริ่มทำความเข้าใจบทที่ยาก",
+        exam: true
+      },
+      {
+        day: 10,
+        tags: ["ml", "free"],
+        subjects: [["ml", "ML"], ["free", "วิชาเสรี"]],
+        time: "2.0 / 1.0 ชม.",
+        activity: "<strong>ML:</strong> เก็บเนื้อหาทฤษฎีให้ครบทุกบท<br><strong>วิชาเสรี:</strong> เริ่มเปิดดูโครงสร้างข้อสอบและอ่านผ่านๆ",
+        exam: false
+      },
+      {
+        day: 11,
+        tags: ["ml", "free"],
+        subjects: [["ml", "ML"], ["free", "วิชาเสรี"]],
+        time: "2.0 / 1.0 ชม.",
+        activity: "<strong>ML:</strong> ฝึกทำโจทย์คำนวณ/วิเคราะห์โมเดล<br><strong>วิชาเสรี:</strong> อ่านเนื้อหาหลักและไฮไลต์ประเด็นสำคัญ",
+        exam: false
+      },
+      {
+        day: 12,
+        tags: ["ml", "free"],
+        subjects: [["ml", "ML"], ["free", "วิชาเสรี"]],
+        time: "1.5 / 1.5 ชม.",
+        activity: "<strong>ML:</strong> ทำโจทย์แนวข้อสอบเก่า + แก้จุดอ่อน<br><strong>วิชาเสรี:</strong> อ่านเนื้อหาส่วนที่เหลือจนครบ",
+        exam: false
+      },
+      {
+        day: 13,
+        tags: ["ml", "free"],
+        subjects: [["ml", "ML"], ["free", "วิชาเสรี"]],
+        time: "1.5 / 1.5 ชม.",
+        activity: "<strong>ML:</strong> ทบทวนสรุปสูตรและหลักการทั้งหมด<br><strong>วิชาเสรี:</strong> สรุปหัวข้อสำคัญเป็นโน้ตสั้นๆ เพื่อให้จำง่าย",
+        exam: false
+      },
+      {
+        day: 14,
+        tags: ["free", "ml"],
+        subjects: [["free", "วิชาเสรี"], ["ml", "ML"]],
+        time: "2.0 / 0.5 ชม.",
+        activity: "<strong>โค้งสุดท้าย วิชาเสรี:</strong> ทวนสรุปและจำประเด็นหลักทั้งหมด<br><strong>ML:</strong> กวาดสายตาทวนสูตรเบาๆ (พักผ่อนให้เร็ว)",
+        exam: false
+      },
+      {
+        day: 15,
+        tags: ["free", "ml", "exam"],
+        subjects: [["exam", "สอบวิชาเสรี"], ["ml", "ML"]],
+        time: "หลังสอบ 2.0 ชม.",
+        activity: "<strong>โค้งสุดท้าย ML:</strong> พักสมองหลังสอบก่อน แล้วค่อยทวนจุดที่มักออกสอบและโจทย์ข้อที่เคยพลาด",
+        exam: true
+      },
+      {
+        day: 16,
+        tags: ["ml", "exam"],
+        subjects: [["exam", "สอบ ML"]],
+        time: "—",
+        activity: "ทบทวนโน้ตสั้นๆ หน้าห้องสอบเล็กน้อยก่อนเข้าสอบ",
+        exam: true
+      }
+    ];
+
+    const STORAGE_KEY = "study_schedule_v2_done";
+    let doneDays = new Set();
+    let currentFilter = "all";
+
+    // Safely load saved progress from localStorage
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        doneDays = new Set(JSON.parse(saved));
+      }
+    } catch (e) {
+      doneDays = new Set();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneDays]));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function badgeClass(type) {
+      if (type === "rtos") return "badge badge-rtos";
+      if (type === "ml") return "badge badge-ml";
+      if (type === "free") return "badge badge-free";
+      return "badge badge-exam";
+    }
+
+    function updateProgress() {
+      const done = doneDays.size;
+      const total = schedule.length;
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      if (progressText) {
+        progressText.textContent = `ความคืบหน้า: ${done} / ${total} วัน`;
+      }
+      if (progressFill) {
+        progressFill.style.width = `${(done / total) * 100}%`;
+      }
+    }
+
+    function render() {
+      const tbody = document.getElementById("scheduleBody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      schedule
+        .filter((item) => currentFilter === "all" || item.tags.includes(currentFilter))
+        .forEach((item) => {
+          const tr = document.createElement("tr");
+          if (item.exam) tr.classList.add("exam-row");
+          if (doneDays.has(item.day)) tr.classList.add("done");
+
+          const badges = item.subjects
+            .map(([type, label]) => `<span class="${badgeClass(type)}">${label}</span>`)
+            .join("");
+
+          tr.innerHTML = `
+            <td class="center check-cell check-col">
+              <input type="checkbox" ${doneDays.has(item.day) ? "checked" : ""} aria-label="วันที่ ${item.day}" />
+            </td>
+            <td class="day-cell">วันที่ ${item.day}</td>
+            <td>${badges}</td>
+            <td class="time-cell">${item.time}</td>
+            <td>${item.activity}</td>
+          `;
+
+          const checkbox = tr.querySelector('input[type="checkbox"]');
+          checkbox.addEventListener("change", (e) => {
+            if (e.target.checked) {
+              doneDays.add(item.day);
+            } else {
+              doneDays.delete(item.day);
+            }
+            saveProgress();
+            tr.classList.toggle("done", e.target.checked);
+            updateProgress();
+          });
+
+          tbody.appendChild(tr);
+        });
+
+      updateProgress();
+    }
+
+    function resetProgress() {
+      doneDays.clear();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        // Ignore storage errors
+      }
+      render();
+    }
+
+    document.querySelectorAll("#filters button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filters button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
